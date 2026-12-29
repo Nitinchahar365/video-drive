@@ -26,6 +26,8 @@ ul{padding:0}
 <body>
 <main>
 <h1>Clipzo</h1>
+<button id="install">⬇ App download karein</button>
+<p id="help" role="status"></p>
 <p id="msg" role="status"></p>
 <section id="auth" hidden>
   <input id="email" type="email" placeholder="Email" autocomplete="email">
@@ -126,6 +128,20 @@ function start(){
     }
   }
 }
+</script>
+<script>
+// App download (install) button
+let ask = null;
+const btn = document.getElementById("install"), help = document.getElementById("help");
+if (matchMedia("(display-mode: standalone)").matches) btn.hidden = true;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; });
+addEventListener("appinstalled", () => { btn.hidden = true; help.textContent = "Clipzo install ho gaya. Home screen par dekhein."; });
+btn.onclick = async () => {
+  if (!ask) { help.textContent = "Chrome me kholein, phir ⋮ menu me Add to Home screen dabayein. Pehle se install ho to apps list me Clipzo dekhein."; return; }
+  ask.prompt();
+  await ask.userChoice;
+  ask = null;
+};
 </script>
 </body>
 </html>
