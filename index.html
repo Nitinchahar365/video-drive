@@ -2,77 +2,130 @@
 <html lang="hi-Latn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Clipzo</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#2846d8">
 <style>
-:root{color-scheme:light dark;--bg:#eef2fb;--card:#fff;--ink:#17213a;--blue:#2846d8;--line:#c5cee6}
-@media(prefers-color-scheme:dark){:root{--bg:#111a33;--card:#1b2747;--ink:#eef1fa;--blue:#8fa2ff;--line:#3a486f}}
+:root{color-scheme:light dark;--bg:#f2f4f9;--card:#fff;--ink:#141a2b;--mute:#626b82;--blue:#2457f5;--soft:#e3eaff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#1a2238;--ink:#eef1fa;--mute:#a3acc4;--blue:#4b74ff;--soft:#26335c}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
-main{max-width:480px;margin:auto;padding:20px}
-h1{font-size:2rem;color:var(--blue);margin:8px 0 20px}
-input,button{font:inherit;width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-button{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:600}
-li{list-style:none;border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
-ul{padding:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px 16px 110px}
+h1{margin:0 0 12px;font-size:1.6rem;color:var(--blue)}
+h2{font-size:1.1rem;margin:18px 0 8px}
+input,button,.btn{font:inherit;width:100%;padding:13px;margin:5px 0;border:0;border-radius:14px;background:var(--card);color:var(--ink)}
+button,.btn{background:var(--blue);color:#fff;font-weight:600;display:block;text-align:center;text-decoration:none}
+.soft{background:var(--soft);color:var(--ink)}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:10px 0;overflow-wrap:anywhere}
+.card input{background:var(--bg)}
 .row{display:flex;gap:8px}
-.quiet{background:none;color:var(--blue)}
+small{color:var(--mute)}
+progress{width:100%;height:8px;accent-color:var(--blue)}
+video{width:100%;max-height:60vh;background:#000;border-radius:14px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:456px;margin:auto;display:flex;gap:4px;background:#11162a;padding:8px;border-radius:30px}
+nav button{background:none;margin:0;padding:10px 4px;border-radius:22px;font-size:.85rem}
+nav button.on{background:#fff;color:#11162a}
+nav .plus{background:var(--blue);font-size:1.5rem;padding:2px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>Clipzo</h1>
-<button id="install">⬇ App download karein</button>
-<p id="help" role="status"></p>
+<button id="install" class="soft">⬇ App download karein</button>
 <p id="msg" role="status"></p>
+
 <section id="watch" hidden>
-  <p>Aapko ek video bheji gayi hai.</p>
-  <button id="unlock">🔓 File unlock karein</button>
-  <video id="player" controls playsinline style="width:100%" hidden></video>
+  <div class="card">
+    <small>Aapke saath share kiya gaya</small>
+    <h2 id="vname"></h2>
+    <video id="player" controls playsinline hidden></video>
+    <button id="unlock">🔓 File unlock karein</button>
+    <a id="dl" class="btn soft" hidden>⬇ Video download karein</a>
+  </div>
+  <button id="gohome" class="soft">Home par jayein</button>
 </section>
+
 <section id="auth" hidden>
   <input id="email" type="email" placeholder="Email" autocomplete="email">
   <input id="pass" type="password" placeholder="Password (kam se kam 6 akshar)">
   <button id="login">Login karein</button>
-  <button id="signup" class="quiet">Naya account banayein</button>
+  <button id="signup" class="soft">Naya account banayein</button>
 </section>
+
 <section id="app" hidden>
-  <label for="file">Videos chunein (har ek 50 MB tak)</label>
-  <input id="file" type="file" accept="video/*" multiple>
-  <button id="upload">Upload karein</button>
-  <ul id="list"></ul>
-  <button id="logout" class="quiet">Logout karein</button>
+  <div id="home">
+    <h2 id="hi"></h2>
+    <small id="used"></small>
+    <progress id="bar" max="1073741824" value="0"></progress>
+    <div class="card">
+      <h2>Video upload karein</h2>
+      <small>Ek saath kai chunein, har ek 50 MB tak.</small>
+      <button id="pick">Upload files</button>
+    </div>
+    <div class="card"><h2>Dekhe hue links</h2><div id="seen"></div></div>
+  </div>
+  <div id="files" hidden>
+    <input id="search" type="search" placeholder="🔍 Apni videos khojein">
+    <div id="list"></div>
+  </div>
+  <div id="account" hidden>
+    <div class="card"><small>Login email</small><p id="who"></p><button id="logout">Logout karein</button></div>
+  </div>
+  <input id="file" type="file" accept="video/*" multiple hidden>
+  <nav>
+    <button data-tab="home" class="on">🏠 Home</button>
+    <button data-tab="files">📁 Files</button>
+    <button id="plus" class="plus" aria-label="Upload">+</button>
+    <button data-tab="account">👤 Account</button>
+  </nav>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// Yahan apni do cheezein daalein (secret / service_role key KABHI nahi)
 const URL_ = "https://hfatunauoxkehflufibn.supabase.co";
 const KEY = "sb_publishable_hgKDSNhWFuiMpXCatPyTsw_3MEOfIX6";
-
 const $ = id => document.getElementById(id);
 const say = t => $("msg").textContent = t;
-if (URL_.startsWith("YAHAN")) say("Pehle file me Project URL aur anon key daalein.");
-else if (location.hash.startsWith("#v=")) watch();
-else start();
+const nice = n => n.replace(/^\d+-/, "");
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ""; if (cls) e.className = cls; return e; };
+const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const standalone = matchMedia("(display-mode: standalone)").matches;
+
+let ask = null;
+if (standalone) { $("install").hidden = true; save("clipzo-app", "1"); }
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; });
+addEventListener("appinstalled", () => { save("clipzo-app", "1"); $("install").hidden = true; say("Clipzo install ho gaya."); });
+$("install").onclick = async () => {
+  if (!ask) return say("Link Chrome me kholein, phir ⋮ menu me Add to Home screen dabayein.");
+  ask.prompt(); await ask.userChoice; ask = null;
+};
 addEventListener("hashchange", () => location.reload());
+$("gohome").onclick = () => location.hash = "";
+if (location.hash.startsWith("#v=")) watch(); else start();
 
 function watch(){
   $("watch").hidden = false;
-  const src = decodeURIComponent(location.hash.slice(3));
+  let src = "", name = "video.mp4";
+  try {
+    src = decodeURIComponent(location.hash.slice(3));
+    name = nice(decodeURIComponent(new URL(src).pathname.split("/").pop()));
+  } catch {}
   if (!src.startsWith(URL_ + "/storage/v1/object/sign/videos/")) { $("unlock").hidden = true; return say("Link sahi nahi hai."); }
+  $("vname").textContent = name;
   $("unlock").onclick = () => {
-    let has = matchMedia("(display-mode: standalone)").matches;
-    try { has = has || localStorage.getItem("clipzo-app") === "1"; } catch {}
-    if (!has) return say("Pehle upar wale button se app download karein, phir unlock karein. Button kaam na kare to link Chrome me kholein.");
+    if (!standalone && read("clipzo-app") !== "1") return say("Pehle app download karein, phir unlock karein.");
     say("");
     const p = $("player");
-    p.onerror = () => say("Video nahi chali. Link purana ho sakta hai, naya link mangein.");
+    p.onerror = () => say("Video nahi chali. Naya link mangein.");
     p.src = src; p.hidden = false; $("unlock").hidden = true; p.play().catch(() => {});
+    $("dl").href = src + "&download=" + encodeURIComponent(name); $("dl").hidden = false;
+    let old = [];
+    try { old = JSON.parse(read("clipzo-seen")) || []; } catch {}
+    save("clipzo-seen", JSON.stringify([{src, name}, ...old.filter(x => x.name !== name)].slice(0, 5)));
   };
 }
 
@@ -81,12 +134,34 @@ function start(){
   const bucket = db.storage.from("videos");
   let uid = null;
 
+  let seen = [];
+  try { seen = JSON.parse(read("clipzo-seen")) || []; } catch {}
+  if (!seen.length) $("seen").append(el("small", "Jo link aap kholenge, wo yahan dikhenge."));
+  for (const x of seen) {
+    const b = el("button", "▶ " + x.name, "soft");
+    b.onclick = () => location.hash = "v=" + encodeURIComponent(x.src);
+    $("seen").append(b);
+  }
+
+  const tab = name => {
+    for (const id of ["home", "files", "account"]) $(id).hidden = id !== name;
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  };
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
+  $("plus").onclick = $("pick").onclick = () => $("file").click();
+
   db.auth.onAuthStateChange((_e, session) => {
-    uid = session?.user.id || null;
-    $("auth").hidden = !!uid;
-    $("app").hidden = !uid;
+    const next = session?.user.id || null;
+    $("auth").hidden = !!next;
+    $("app").hidden = !next;
+    if (next === uid) return;
+    uid = next;
     $("list").textContent = "";
-    if (uid) setTimeout(load, 0);
+    if (!uid) return;
+    const email = session.user.email;
+    $("who").textContent = email;
+    $("hi").textContent = "Hi, " + email.split("@")[0];
+    setTimeout(load, 0);
   });
 
   const creds = () => ({email: $("email").value.trim(), password: $("pass").value});
@@ -100,81 +175,73 @@ function start(){
   };
   $("logout").onclick = () => db.auth.signOut();
 
-  $("upload").onclick = async () => {
+  $("file").onchange = async () => {
     const files = [...$("file").files];
-    if (!files.length) return say("Pehle video chunein.");
-    $("upload").disabled = true;
+    if (!files.length) return;
     const failed = [];
     for (const [i, f] of files.entries()) {
       if (f.size > 50 * 1024 * 1024) { failed.push(f.name + " (50 MB se badi)"); continue; }
-      say(`Upload ho raha hai ${i + 1}/${files.length}, page band mat karein…`);
+      say(`Upload ho raha hai ${i + 1}/${files.length}, app band mat karein…`);
       const name = Date.now() + "-" + f.name.replace(/[^\w.-]/g, "_");
       const {error} = await bucket.upload(uid + "/" + name, f, {contentType: f.type});
       if (error) failed.push(f.name + " (" + error.message + ")");
     }
-    $("upload").disabled = false;
     $("file").value = "";
     say(failed.length ? "Ye upload nahi hui: " + failed.join(", ") : "Sab upload ho gayi.");
-    load();
+    tab("files"); load();
+  };
+
+  $("search").oninput = () => {
+    const q = $("search").value.toLowerCase();
+    for (const c of $("list").children) c.hidden = !c.dataset.name?.includes(q);
   };
 
   async function load(){
-    const {data, error} = await bucket.list(uid, {sortBy:{column:"created_at", order:"desc"}});
+    const {data, error} = await bucket.list(uid, {limit: 1000, sortBy:{column:"created_at", order:"desc"}});
     if (error) return say("List nahi khuli: " + error.message);
+    const total = data.reduce((n, v) => n + (v.metadata?.size || 0), 0);
+    $("used").textContent = `${(total / 1048576).toFixed(1)} MB use hua · free plan 1 GB`;
+    $("bar").value = total;
     const list = $("list");
-    list.textContent = data.length ? "" : "Abhi koi video nahi. Upar se pehli upload karein.";
+    list.textContent = data.length ? "" : "Abhi koi video nahi. + dabakar upload karein.";
     for (const v of data) {
       const path = uid + "/" + v.name;
-      const li = document.createElement("li");
-      const row = document.createElement("div");
-      row.className = "row";
-      const pre = document.createElement("video");
+      const card = el("div", "", "card");
+      card.dataset.name = nice(v.name).toLowerCase();
+      const pre = el("video");
       pre.controls = true; pre.playsInline = true; pre.preload = "metadata";
-      pre.style.width = "100%";
       bucket.createSignedUrl(path, 3600).then(({data}) => { if (data) pre.src = data.signedUrl + "#t=0.1"; });
-      li.append(pre, v.name.replace(/^\d+-/, ""), row);
-      const add = (label, fn) => {
-        const b = document.createElement("button");
-        b.textContent = label;
-        b.onclick = () => fn(b);
-        row.append(b);
-      };
-      add("Link banayein", async () => {
+      const row = el("div", "", "row");
+      card.append(pre, el("p", nice(v.name)), row);
+      const makeLink = async () => {
         const {data, error} = await bucket.createSignedUrl(path, 7 * 24 * 3600);
-        if (error) return say("Link nahi bana: " + error.message);
-        let box = li.querySelector("input");
-        if (!box) { box = document.createElement("input"); box.readOnly = true; li.append(box); }
-        const link = location.origin + location.pathname + "#v=" + encodeURIComponent(data.signedUrl);
-        box.value = link;
-        box.select();
-        try { await navigator.clipboard.writeText(link); say("Link copy ho gaya. 7 din tak chalega."); }
-        catch { say("Neeche wala link copy karein. 7 din tak chalega."); }
+        if (error) { say("Link nahi bana: " + error.message); return null; }
+        return location.origin + location.pathname + "#v=" + encodeURIComponent(data.signedUrl);
+      };
+      const add = (label, fn) => { const b = el("button", label, "soft"); b.onclick = () => fn(b); row.append(b); };
+      add("🔗 Link", async () => {
+        const link = await makeLink();
+        if (!link) return;
+        let box = card.querySelector("input");
+        if (!box) { box = el("input"); box.readOnly = true; card.append(box); }
+        box.value = link; box.select();
+        try { await navigator.clipboard.writeText(link); say("Link copy ho gaya. 7 din chalega."); }
+        catch { say("Video ke neeche wala link copy karein."); }
       });
-      add("Delete karein", async b => {
-        if (b.textContent !== "Pakka delete?") { b.textContent = "Pakka delete?"; return; }
+      add("WhatsApp", async () => {
+        const link = await makeLink();
+        if (link) location.href = "https://wa.me/?text=" + encodeURIComponent("Meri video dekho: " + link);
+      });
+      add("🗑 Delete", async b => {
+        if (b.textContent !== "Pakka?") { b.textContent = "Pakka?"; return; }
         const {error} = await bucket.remove([path]);
         say(error ? "Delete nahi hua: " + error.message : "Delete ho gaya.");
         load();
       });
-      list.append(li);
+      list.append(card);
     }
   }
 }
-</script>
-<script>
-// App download (install) button
-let ask = null;
-const btn = document.getElementById("install"), help = document.getElementById("help");
-const installed = () => { try { localStorage.setItem("clipzo-app", "1"); } catch {} };
-if (matchMedia("(display-mode: standalone)").matches) { btn.hidden = true; installed(); }
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; });
-addEventListener("appinstalled", () => { installed(); btn.hidden = true; help.textContent = "Clipzo install ho gaya. Home screen par dekhein."; });
-btn.onclick = async () => {
-  if (!ask) { help.textContent = "Chrome me kholein, phir ⋮ menu me Add to Home screen dabayein. Pehle se install ho to apps list me Clipzo dekhein."; return; }
-  ask.prompt();
-  await ask.userChoice;
-  ask = null;
-};
 </script>
 </body>
 </html>
